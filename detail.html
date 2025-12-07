@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Détail d’un superhéros</title>
+
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+  >
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-light">
+
+  <div id="navbar-placeholder"></div>
+
+  <div id="detail-app" class="container my-4">
+    <h1 class="mb-4">Détail d’un superhéros</h1>
+
+    <div v-if="isLoading" class="alert alert-info">Chargement...</div>
+    <div v-if="error" class="alert alert-danger">{{ error }}</div>
+
+    <div v-if="hero && !isLoading" class="card">
+      <div class="card-body d-flex">
+        <img
+          :src="hero.images.lg"
+          alt="image hero"
+          class="rounded me-4"
+          style="width:200px;height:200px;object-fit:cover"
+        >
+        <div>
+          <h2>{{ hero.name }} <span class="text-muted">(#{{ hero.id }})</span></h2>
+
+          <p><strong>Nom complet :</strong> {{ hero.biography['fullName'] || 'Inconnu' }}</p>
+          <p><strong>Alignement :</strong> {{ hero.biography['alignment'] }}</p>
+          <p><strong>Genre :</strong> {{ hero.appearance['gender'] }}</p>
+          <p><strong>Taille :</strong> {{ hero.appearance['height'][1] }}</p>
+          <p><strong>Poids :</strong> {{ hero.appearance['weight'][1] }}</p>
+
+          <h4 class="mt-3">Powerstats</h4>
+          <ul>
+            <li>Intelligence : {{ hero.powerstats.intelligence }}</li>
+            <li>Force : {{ hero.powerstats.strength }}</li>
+            <li>Vitesse : {{ hero.powerstats.speed }}</li>
+            <li>Durabilité : {{ hero.powerstats.durability }}</li>
+            <li>Pouvoir : {{ hero.powerstats.power }}</li>
+            <li>Combat : {{ hero.powerstats.combat }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Charger la navbar
+    fetch('navbar.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('navbar-placeholder').innerHTML = html;
+      });
+
+    new Vue({
+      el: '#detail-app',
+      data: {
+        hero: null,
+        isLoading: true,
+        error: null
+      },
+      mounted() {
+        // Récupérer l'id dans l'URL (detail.html?id=123)
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        if (!id) {
+          this.error = 'Aucun ID fourni.';
+          this.isLoading = false;
+          return;
+        }
+
+        const url = `https://cdn.jsdelivr.net/gh/rtomczak/superhero-api@0.3.0/api/id/${id}.json`;
+
+        axios.get(url)
+          .then(res => {
+            this.hero = res.data;
+          })
+          .catch(err => {
+            console.error(err);
+            this.error = 'Erreur lors du chargement du superhéros.';
+          })
+          .finally(() => {
+            this.isLoading = false;
+          });
+      }
+    });
+  </script>
+</body>
+</html>
